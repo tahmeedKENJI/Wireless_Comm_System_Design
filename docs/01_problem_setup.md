@@ -4,7 +4,7 @@ Status: **in progress**. Sections 1 to 6 are agreed. Section 7 lists the decisio
 
 ## 1. Scenario
 
-The scene is a 2D vertical slice: $x$ is ground distance and $y$ is height, both in metres. A monostatic BS on a 75 m mast serves four single-antenna users on the ground and senses one drone.
+The scene is a 2D vertical slice: $x$ is ground distance and $y$ is height, both in metres. A monostatic BS on a 75 m mast serves four single-antenna users on the ground, spaced 50 m apart, and senses one drone.
 
 ![System model](figures/system_model.svg)
 
@@ -12,9 +12,9 @@ The scene is a 2D vertical slice: $x$ is ground distance and $y$ is height, both
 |---|---|
 | BS (array reference element) | $(0, 75)$ |
 | User 1 | $(50, 0)$ |
-| User 2 | $(75, 0)$ |
-| User 3 | $(100, 0)$ |
-| User 4 | $(150, 0)$ |
+| User 2 | $(100, 0)$ |
+| User 3 | $(150, 0)$ |
+| User 4 | $(200, 0)$ |
 | Sensing target (drone) | $(100, 50)$ |
 
 ### Why 2D
@@ -48,14 +48,18 @@ All five nodes lie between $14^\circ$ and $56^\circ$ below horizontal, so $\delt
 | Node | Distance $r_k$ (m) | Angle below horizontal | $\theta_k$ | $\sin\theta_k$ |
 |---|---|---|---|---|
 | U1 | 90.1 | 56.3° | −21.3° | −0.363 |
-| U2 | 106.1 | 45.0° | −10.0° | −0.174 |
-| U3 | 125.0 | 36.9° | −1.9° | −0.033 |
-| U4 | 167.7 | 26.6° | +8.4° | +0.147 |
+| U2 | 125.0 | 36.9° | −1.9° | −0.033 |
+| U3 | 167.7 | 26.6° | +8.4° | +0.147 |
+| U4 | 213.6 | 20.6° | +14.4° | +0.249 |
 | Drone | 103.1 | 14.0° | +21.0° | +0.358 |
 
 The steering vector $\mathbf{a}(\theta) \in \mathbb{C}^{N}$ has entries $[\mathbf{a}(\theta)]_n = e^{\,j 2\pi \frac{d}{\lambda} n \sin\theta}$, where $\lambda$ is the wavelength and $j = \sqrt{-1}$.
 
-Separability check: define the LoS correlation $\rho_{ik} = \lvert \mathbf{a}(\theta_i)^H \mathbf{a}(\theta_k) \rvert / N$, where $(\cdot)^H$ is the conjugate transpose. $\rho_{ik} = 1$ means the two nodes are indistinguishable and $\rho_{ik} = 0$ means they are perfectly separable. With $\delta = 35^\circ$ the worst pair is U2–U3 at $\rho = 0.36$. A vertical array ($\delta = 0^\circ$) gives $0.59$ for the same pair.
+Separability check: define the LoS correlation $\rho_{ik} = \lvert \mathbf{a}(\theta_i)^H \mathbf{a}(\theta_k) \rvert / N$, where $(\cdot)^H$ is the conjugate transpose. $\rho_{ik} = 1$ means the two nodes are indistinguishable and $\rho_{ik} = 0$ means they are perfectly separable. With $\delta = 35^\circ$:
+
+- The worst user pair is U3–U4 at $\rho = 0.62$. Seen from a 75 m mast, distant ground users bunch together in angle: U3 and U4 are only $6^\circ$ apart.
+- U4 is also close to the drone in angle ($6.6^\circ$ apart), with $\rho = 0.59$.
+- No downtilt between $20^\circ$ and $49^\circ$ brings the worst pair below $0.61$; a vertical array ($\delta = 0^\circ$) gives $0.66$. The bunching comes from the geometry, not the tilt, so $\delta = 35^\circ$ is kept.
 
 Further checks:
 
@@ -117,7 +121,7 @@ Free space, $P_T = 30$ dBm, $\sigma^2 = -87$ dBm, 10 dB array gain at the transm
 | Link | SNR |
 |---|---|
 | User 1 (nearest) | 25.9 dB |
-| User 4 (farthest) | 20.5 dB |
+| User 4 (farthest) | 18.4 dB |
 
 | Drone RCS | Radar SNR per snapshot | After $L = 256$ | After $L = 4096$ |
 |---|---|---|---|

@@ -10,15 +10,15 @@ import numpy as np
 
 # ---------------------------------------------------------------- scenario
 BS = (0.0, 75.0)
-USERS = [(50.0, 0.0), (75.0, 0.0), (100.0, 0.0), (150.0, 0.0)]
+USERS = [(50.0, 0.0), (100.0, 0.0), (150.0, 0.0), (200.0, 0.0)]
 TARGET = (100.0, 50.0)
 TILT_DEG = 35.0
 N_ELEM = 10
 
 # ---------------------------------------------------------------- layout
-W, H = 1120, 650
-X0, Y0 = 120, 550      # pixel position of (0 m, 0 m)
-S = 4.0                # pixels per metre
+W, H = 1200, 660
+X0, Y0 = 110, 545      # pixel position of (0 m, 0 m)
+S = 3.5                # pixels per metre
 FONT = "Helvetica, Arial, sans-serif"
 
 C_TEXT = "#1f2328"
@@ -89,9 +89,8 @@ def build():
     out.append(f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="#ffffff" stroke="{C_GRID}"/>')
 
     # title
-    out.append(text(40, 44, "System model: 2D ISAC scene (vertical slice, drawn to scale)", 20, weight="bold"))
-    out.append(text(40, 68, "Monostatic BS serves 4 ground users and senses 1 drone. "
-                            "The array is drawn schematically (real aperture 4.5λ = 45 mm).", 13, color=C_MUTED))
+    out.append(text(40, 44, "ISAC system model", 20, weight="bold"))
+    out.append(text(40, 66, "To scale; array drawn schematically", 13, color=C_MUTED))
 
     # axes
     yaxis_x = 60
@@ -100,15 +99,16 @@ def build():
         y = Y0 - h * S
         out.append(line((yaxis_x - 4, y), (yaxis_x, y), C_MUTED, 1))
         out.append(text(yaxis_x - 8, y + 4, str(h), 12, "end", C_MUTED))
-    out.append(text(yaxis_x - 8, Y0 - 85 * S - 10, "y: height (m)", 12, "start", C_MUTED))
-    out.append(text(X0 + 82 * S, Y0 + 76, "x: ground distance (m)", 12, "middle", C_MUTED))
-    for xm in (0, 50, 100, 150):
+    out.append(f'<text x="26" y="{Y0 - 37.5 * S:.1f}" font-size="12" text-anchor="middle" fill="{C_MUTED}" '
+               f'transform="rotate(-90 26 {Y0 - 37.5 * S:.1f})">y: height (m)</text>')
+    out.append(text(X0 + 105 * S, Y0 + 76, "x: ground distance (m)", 12, "middle", C_MUTED))
+    for xm in (0, 50, 100, 150, 200):
         x = X0 + xm * S
         out.append(text(x, Y0 + 52, str(xm), 12, "middle", C_MUTED))
 
     # ground with hatching
-    out.append(line((yaxis_x, Y0), (X0 + 165 * S, Y0), C_TEXT, 1.5))
-    for x in range(yaxis_x + 4, int(X0 + 165 * S), 12):
+    out.append(line((yaxis_x, Y0), (X0 + 215 * S, Y0), C_TEXT, 1.5))
+    for x in range(yaxis_x + 4, int(X0 + 215 * S), 12):
         out.append(line((x, Y0 + 1), (x - 7, Y0 + 8), C_MUTED, 0.8))
 
     # mast
@@ -168,7 +168,7 @@ def build():
 
     # theta_T arc (broadside to target)
     out.append(arc(bs, 150, phi_t, TILT_DEG, C_SENSE))
-    lab = ray(bs, 20, 172)
+    lab = ray(bs, 30.8, 170)
     out.append(text(lab[0], lab[1] + 5, sub("θ", "T", 15), 15, "middle", C_SENSE, italic=True))
 
     # BS label
@@ -176,7 +176,7 @@ def build():
     out.append(text(bs[0] + 62, bs[1] - 35, "10-element ULA, axis tilted δ from vertical", 12, "start", C_MUTED))
 
     # channel labels h_k
-    h_pos = [(-9, 0, "end"), (-9, 0, "end"), (-9, 0, "end"), (0, -14, "middle")]
+    h_pos = [(-9, 0, "end"), (-9, 0, "end"), (0, -13, "middle"), (0, -13, "middle")]
     for i, (u, (dx, dy, anc)) in enumerate(zip(users, h_pos)):
         t = 0.84
         x = bs[0] + t * (u[0] - bs[0]) + dx
@@ -194,13 +194,13 @@ def build():
     out.append(text(tgt[0] + 14, tgt[1] + 21, "reflection coefficient α, RCS σ", 12, "start", C_MUTED))
 
     # sensing labels
-    mid = (bs[0] + 0.84 * (tgt[0] - bs[0]), bs[1] + 0.84 * (tgt[1] - bs[1]))
+    mid = (bs[0] + 0.9 * (tgt[0] - bs[0]), bs[1] + 0.9 * (tgt[1] - bs[1]))
     out.append(text(mid[0], mid[1] - 12, "probe", 12, "middle", C_SENSE))
     out.append(text(mid[0] + 6, mid[1] + 24, "echo", 12, "middle", C_SENSE))
 
     # ------------------------------------------------------------ right panel
-    rx = 820
-    y = 108
+    rx = 900
+    y = 100
     out.append(text(rx, y, "Legend", 14, weight="bold"))
     y += 22
     legend = [
