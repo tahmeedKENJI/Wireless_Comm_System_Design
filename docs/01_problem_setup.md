@@ -6,6 +6,8 @@ Status: **in progress**. Sections 1 to 6 are agreed. Section 7 lists the decisio
 
 The scene is a 2D vertical slice: $x$ is ground distance and $y$ is height, both in metres. A monostatic BS on a 75 m mast serves four single-antenna users on the ground and senses one drone.
 
+![System model](figures/system_model.svg)
+
 | Node | Position $(x, y)$ (m) |
 |---|---|
 | BS (array reference element) | $(0, 75)$ |
