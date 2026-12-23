@@ -4,5 +4,6 @@
 - Parameters live in `docs/01_problem_setup.md`. If code needs a value, take it from there; if a value changes, update the doc in the same commit.
 - Math in docs: LaTeX only (`$...$`, `$$...$$`), never plain-text formulas or code blocks for math. Define every symbol the first time it appears.
 - Writing style: concise, no filler. Never string items together with " · " separators.
-- Push only stable commits, and only when the owner asks. Keep work-in-progress on a branch.
+- Branches: Claude works on `dev_claude` and pushes only there. `main` accepts pushes from the admin only; the owner merges `dev_claude` into `main`. Never push to or rewrite `main`.
+- Push only stable commits, and only when the owner asks.
 - Python with NumPy; CVXPY for convex optimization when solvers are needed.
