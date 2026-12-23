@@ -1,8 +1,52 @@
-__pycache__/
-*.py[cod]
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
+.env/
+*.venv/
+.python-version
+pyvenv.cfg
+
+# Environment variable files
+.env
+.env.*
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Notebooks
 .ipynb_checkpoints/
-.DS_Store
-*.log
+
+# Simulation output (figures for the docs live in docs/figures/ and are tracked)
 results/
+outputs/
+*.npz
+*.npy
+*.mat
+*.pkl
+
+# Logs
+*.log
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

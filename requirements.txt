@@ -1,0 +1,2 @@
+# Python dependencies. Add a package here in the same commit as the code that first uses it.
+numpy>=1.24
