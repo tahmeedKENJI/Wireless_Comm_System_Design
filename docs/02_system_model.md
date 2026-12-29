@@ -200,10 +200,18 @@ under the following standing assumptions from [docs/01_problem_setup.md](01_prob
 - Because the radar is monostatic, the transmitted frame $\mathbf{X}$ (both user streams and dedicated sensing streams) is completely known at the BS radar receiver.
 - Clutter, ground-bounce multipath, echoes from ground users, and transmit-to-receive self-interference are neglected.
 
-### Frame-integrated radar SNR check
+### Echo SNR derivation (per snapshot and whole frame)
 
-Using $\frac{1}{L}\mathbf{X}\mathbf{X}^H \approx \mathbf{R}_X$ and $\|\mathbf{a}_r(\theta_T)\|_2^2 = N_r$, the total coherent echo-to-noise ratio accumulated across all $N_r$ receive antennas and $L$ snapshots is
+Because all $N_r$ receive antennas observe the echo along $\mathbf{a}_r(\theta_T)$, applying the unit-norm spatial matched filter $\mathbf{u}_r = \mathbf{a}_r(\theta_T) / \sqrt{N_r}$ ($\|\mathbf{u}_r\|_2 = 1$) to snapshot $l$ yields
 
-$$\text{SNR}_r = \frac{\|\alpha\,\mathbf{A}(\theta_T)\mathbf{X}\|_F^2}{\sigma_r^2} \approx \frac{L\,|\alpha|^2\,N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)}{\sigma_r^2},$$
+$$y_{\text{comb}}[l] = \mathbf{u}_r^H \mathbf{y}_r[l] = \alpha\sqrt{N_r}\,\mathbf{a}_t(\theta_T)^H \mathbf{x}[l] + \mathbf{u}_r^H \mathbf{z}_r[l].$$
 
-where $\|\cdot\|_F$ is the Frobenius norm. For a dedicated beam aimed directly at the drone ($\mathbf{R}_X = \frac{P_T}{N_t}\mathbf{a}_t(\theta_T)\mathbf{a}_t(\theta_T)^H$), $\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T) = N_t P_T$, recovering $\text{SNR}_r = L P_T |\alpha|^2 N_t N_r / \sigma_r^2$—matching the $+10\text{ dB}$ transmit gain, $+10\text{ dB}$ receive gain, and $+10\log_{10} L$ integration gain in `scripts/geometry_check.py`.
+The combined echo power is $\mathbb{E}\!\left[|\alpha\sqrt{N_r}\,\mathbf{a}_t(\theta_T)^H \mathbf{x}[l]|^2\right] = |\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)$, while the combined noise power remains $\mathbb{E}\!\left[|\mathbf{u}_r^H \mathbf{z}_r[l]|^2\right] = \sigma_r^2 \|\mathbf{u}_r\|_2^2 = \sigma_r^2$. The **per-snapshot echo SNR** is therefore
+
+$$\text{SNR}_{r,\text{snap}} = \frac{|\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)}{\sigma_r^2}.$$
+
+Across the full $L$-snapshot frame, stacking $\mathbf{y}_{\text{comb}}^T = \alpha\sqrt{N_r}\,\mathbf{a}_t(\theta_T)^H \mathbf{X} + \tilde{\mathbf{z}}^T$ (with $\tilde{\mathbf{z}} \sim \mathcal{CN}(\mathbf{0}, \sigma_r^2 \mathbf{I}_L)$) and applying the unit-norm temporal matched filter $\mathbf{q} = \mathbf{v} / \|\mathbf{v}\|_2$, where $\mathbf{v}^H = \mathbf{a}_t(\theta_T)^H \mathbf{X}$ is known at the monostatic BS, coherently sums all $L$ echoes while keeping noise power at $\sigma_r^2 \|\mathbf{q}\|_2^2 = \sigma_r^2$. Using $\mathbf{X}\mathbf{X}^H \approx L\mathbf{R}_X$, the **whole-frame echo SNR** is
+
+$$\text{SNR}_{r,\text{frame}} = \frac{|\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H (\mathbf{X}\mathbf{X}^H) \mathbf{a}_t(\theta_T)}{\sigma_r^2} \approx \frac{L\,|\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)}{\sigma_r^2} = L \cdot \text{SNR}_{r,\text{snap}}.$$
+
+For a dedicated beam aimed directly at the drone ($\mathbf{R}_X = \frac{P_T}{N_t}\mathbf{a}_t(\theta_T)\mathbf{a}_t(\theta_T)^H$), $\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T) = N_t P_T$, giving $\text{SNR}_{r,\text{snap}} = P_T |\alpha|^2 N_t N_r / \sigma_r^2$ ($-26.5\text{ dB}$ for $\sigma_{\text{rcs}} = 0.1\text{ m}^2$) and $\text{SNR}_{r,\text{frame}} = L P_T |\alpha|^2 N_t N_r / \sigma_r^2$ ($+9.6\text{ dB}$ for $L = 4096$), matching `scripts/geometry_check.py`.
