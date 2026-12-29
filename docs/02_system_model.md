@@ -1,6 +1,6 @@
 # 2. System model
 
-Status: **in progress** (Subitem 2.1 drafted; 2.2 to 2.6 pending).
+Status: **in progress** (Subitems 2.1 and 2.2 drafted; 2.3 to 2.6 pending).
 
 Primary anchor: F. Liu et al., *IEEE TSP*, 2022 (point-target model and CRB derivation).  
 Companion anchor for dedicated sensing streams: X. Liu et al., *IEEE TSP*, 2020; H. Hua et al., *IEEE TVT*, 2023.
@@ -77,4 +77,46 @@ where $\|\cdot\|_2$ is the Euclidean norm and $\operatorname{tr}(\cdot)$ is the 
 
 ### Role of $\mathbf{R}_s$ (spatial degrees of freedom)
 
-Because $\operatorname{rank}(\mathbf{W}\mathbf{W}^H) \le K_u = 4 < N_t = 10$, communication beams alone span at most a 4-dimensional subspace of $\mathbb{C}^{N_t}$. Including $\mathbf{R}_s \succeq \mathbf{0}$ restores full transmit-covariance flexibility (up to rank $N_t$) when extra probing power or directional diversity is needed for the sensing constraint.
+Because $\operatorname{rank}(\mathbf{W}\mathbf{W}^H) \le K_u = 4 < N_t = 10$, communication beams alone span at most a 4-dimensional subspace of $\mathbb{C}^{N_t}$. Including $\mathbf{R}_s \succeq \mathbf{0}$ restores full transmit-covariance flexibility (up to rank $N_t$) when extra probing power or directional diversity is needed for the sensing constraint. *(Note: revisit and unpack the subspace/degrees-of-freedom intuition in detail later.)*
+
+## 2.2 Communication channel model (Rician)
+
+Each ground user $k \in \mathcal{K}$ has a single isotropic antenna and lies in the far field of the BS transmit ULA. The narrowband downlink channel vector from the BS to user $k$ is denoted by $\mathbf{h}_k \in \mathbb{C}^{N_t}$.
+
+### Steering vector and free-space path loss
+
+From [docs/01_problem_setup.md](01_problem_setup.md), the transmit ULA steering vector at angle $\theta$ measured from array broadside (positive toward the horizon) is $\mathbf{a}(\theta) \in \mathbb{C}^{N_t}$ with entries
+
+$$[\mathbf{a}(\theta)]_n = e^{\,j 2\pi \frac{d}{\lambda} n \sin\theta}, \qquad n = 0, 1, \dots, N_t - 1,$$
+
+where $d$ is the element spacing ($d = \lambda/2$), $\lambda = c/f_c$ is the carrier wavelength, and $j = \sqrt{-1}$. Each entry has unit magnitude, so $\|\mathbf{a}(\theta)\|_2^2 = N_t$.
+
+At distance $r_k$ between the BS and user $k$, the free-space path-loss amplitude gain is
+
+$$\beta_k = \frac{\lambda}{4\pi r_k},$$
+
+corresponding to a path-loss power gain of $\beta_k^2 = \left(\frac{\lambda}{4\pi r_k}\right)^2$.
+
+### Rician fading model
+
+To capture the strong geometric LoS link at mmWave ($f_c = 30\text{ GHz}$) alongside local scattering, $\mathbf{h}_k$ is modeled as a Rician channel:
+
+$$\mathbf{h}_k = \beta_k \left(\sqrt{\frac{K}{K + 1}}\,\mathbf{h}_{k,\text{LoS}} + \sqrt{\frac{1}{K + 1}}\,\mathbf{h}_{k,\text{NLoS}}\right), \qquad k \in \mathcal{K},$$
+
+where:
+
+- $K \ge 0$ is the linear Rician $K$-factor, defined as the power ratio between the LoS and NLoS components ($K = 10$, i.e., $10\text{ dB}$, in our setup).
+- $\mathbf{h}_{k,\text{LoS}} = \mathbf{a}(\theta_k) \in \mathbb{C}^{N_t}$ is the deterministic LoS steering vector at user $k$'s angle $\theta_k$ from broadside. Any common propagation phase factor $e^{-j 2\pi r_k / \lambda}$ is omitted without loss of generality because it cancels in $|\mathbf{h}_k^H \mathbf{w}_j|^2$ and in the outer product $\mathbf{h}_k \mathbf{h}_k^H$.
+- $\mathbf{h}_{k,\text{NLoS}} \sim \mathcal{CN}(\mathbf{0}, \mathbf{I}_{N_t})$ is the scattered NLoS component, modeled as i.i.d. zero-mean circularly symmetric complex Gaussian with unit variance per antenna element and independent across users.
+
+### Power normalization check
+
+Because $\|\mathbf{h}_{k,\text{LoS}}\|_2^2 = N_t$ and $\mathbb{E}\!\left[\|\mathbf{h}_{k,\text{NLoS}}\|_2^2\right] = \operatorname{tr}(\mathbf{I}_{N_t}) = N_t$, the average channel power gain is
+
+$$\mathbb{E}\!\left[\|\mathbf{h}_k\|_2^2\right] = \beta_k^2 \left(\frac{K}{K + 1} N_t + \frac{1}{K + 1} N_t\right) = N_t \beta_k^2 = N_t \left(\frac{\lambda}{4\pi r_k}\right)^2,$$
+
+independent of $K$. As $K \to \infty$, the model reduces to pure LoS ($\mathbf{h}_k = \beta_k \mathbf{a}(\theta_k)$), matching the link-budget numbers in [docs/01_problem_setup.md](01_problem_setup.md); at $K = 0$, it reduces to i.i.d. Rayleigh fading $\mathbf{h}_k \sim \mathcal{CN}(\mathbf{0}, \beta_k^2 \mathbf{I}_{N_t})$ with the same average path power.
+
+### Block-fading and CSI assumption
+
+Stacking all user channels into $\mathbf{H} = [\mathbf{h}_1, \dots, \mathbf{h}_{K_u}] \in \mathbb{C}^{N_t \times K_u}$, we adopt a block-fading model: $\mathbf{H}$ stays constant over all $L$ snapshots of a frame and is drawn independently across Monte Carlo realizations. The BS is assumed to have perfect channel state information (CSI) of $\mathbf{H}$ at the start of each frame; imperfect CSI ($\mathbf{h}_k = \hat{\mathbf{h}}_k + \mathbf{e}_k$) is deferred to a later extension.
