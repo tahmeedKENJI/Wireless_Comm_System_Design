@@ -1,6 +1,6 @@
 # 2. System model
 
-Status: **in progress** (Subitems 2.1 to 2.3 drafted; 2.4 to 2.6 pending).
+Status: **in progress** (Subitems 2.1 to 2.4 drafted; 2.5 and 2.6 pending).
 
 Primary anchor: F. Liu et al., *IEEE TSP*, 2022 (point-target model and CRB derivation).  
 Companion anchor for dedicated sensing streams: X. Liu et al., *IEEE TSP*, 2020; H. Hua et al., *IEEE TVT*, 2023.
@@ -161,3 +161,49 @@ Consequently, for any positive SINR threshold $\Gamma > 0$, the requirement $\ga
 $$\left(1 + \frac{1}{\Gamma}\right)\operatorname{tr}(\mathbf{H}_k \mathbf{W}_k) - \operatorname{tr}(\mathbf{H}_k \mathbf{R}_X) \ge \sigma_c^2, \qquad k \in \mathcal{K}.$$
 
 This form feeds directly into the semidefinite relaxation (SDR) formulation in item 3.
+
+## 2.4 Radar echo model (monostatic point target)
+
+The BS operates as a monostatic colocated MIMO radar with $N_t$ transmit elements and $N_r$ receive elements ($N_t = N_r = 10$), sensing a single stationary far-field point target (the drone) at angle $\theta_T$ from array broadside and distance $r_T$.
+
+### Target response matrix
+
+Let $\mathbf{a}_t(\theta_T) \in \mathbb{C}^{N_t}$ and $\mathbf{a}_r(\theta_T) \in \mathbb{C}^{N_r}$ denote the transmit and receive steering vectors in direction $\theta_T$. Because the transmit and receive ULAs are colocated and identical, $\mathbf{a}_t(\theta_T) = \mathbf{a}_r(\theta_T) = \mathbf{a}(\theta_T)$ with entries $[\mathbf{a}(\theta_T)]_n = e^{\,j 2\pi \frac{d}{\lambda} n \sin\theta_T}$ ($n = 0, \dots, N_t - 1$).
+
+Over the round trip (BS transmit array $\to$ drone $\to$ BS receive array), the outgoing wave arriving at the drone at snapshot $l$ is the scalar $\mathbf{a}_t(\theta_T)^H \mathbf{x}[l]$, which is reflected by the point target with complex reflection coefficient $\alpha \in \mathbb{C}$ and received across the $N_r$ antennas along $\mathbf{a}_r(\theta_T)$. Defining the rank-one target response matrix
+
+$$\mathbf{A}(\theta_T) \triangleq \mathbf{a}_r(\theta_T)\mathbf{a}_t(\theta_T)^H \in \mathbb{C}^{N_r \times N_t},$$
+
+the received radar echo vector $\mathbf{y}_r[l] \in \mathbb{C}^{N_r}$ at snapshot $l \in \{1, \dots, L\}$ is
+
+$$\mathbf{y}_r[l] = \alpha\,\mathbf{A}(\theta_T)\mathbf{x}[l] + \mathbf{z}_r[l],$$
+
+where $\mathbf{z}_r[l] \sim \mathcal{CN}(\mathbf{0}, \sigma_r^2 \mathbf{I}_{N_r})$ is spatially and temporally white circularly symmetric complex Gaussian noise with per-antenna variance $\sigma_r^2$.
+
+### Complex reflection coefficient $\alpha$
+
+Following the monostatic radar range equation, the single-element round-trip power gain is
+
+$$|\alpha|^2 = \frac{\lambda^2 \sigma_{\text{rcs}}}{(4\pi)^3 r_T^4},$$
+
+where $\sigma_{\text{rcs}}$ is the drone's radar cross section (RCS). The complex coefficient $\alpha = |\alpha|\,e^{j\phi_\alpha}$ absorbs both this round-trip attenuation and the unknown reflection/propagation phase $\phi_\alpha$. Because neither the exact instantaneous RCS fluctuation nor the sub-wavelength phase is known to the BS, $\alpha$ is modeled as an unknown deterministic nuisance parameter when estimating $\theta_T$.
+
+### Frame-level radar observation model
+
+Stacking all $L$ received echo snapshots into $\mathbf{Y}_r = [\mathbf{y}_r[1], \dots, \mathbf{y}_r[L]] \in \mathbb{C}^{N_r \times L}$ and noise snapshots into $\mathbf{Z}_r = [\mathbf{z}_r[1], \dots, \mathbf{z}_r[L]] \in \mathbb{C}^{N_r \times L}$ gives the frame-level echo model (F. Liu et al., 2022):
+
+$$\mathbf{Y}_r = \alpha\,\mathbf{A}(\theta_T)\mathbf{X} + \mathbf{Z}_r,$$
+
+under the following standing assumptions from [docs/01_problem_setup.md](01_problem_setup.md):
+
+- The target is stationary over the $L$-snapshot coherent processing interval ($\theta_T$ and $\alpha$ stay constant across $l = 1, \dots, L$).
+- Because the radar is monostatic, the transmitted frame $\mathbf{X}$ (both user streams and dedicated sensing streams) is completely known at the BS radar receiver.
+- Clutter, ground-bounce multipath, echoes from ground users, and transmit-to-receive self-interference are neglected.
+
+### Frame-integrated radar SNR check
+
+Using $\frac{1}{L}\mathbf{X}\mathbf{X}^H \approx \mathbf{R}_X$ and $\|\mathbf{a}_r(\theta_T)\|_2^2 = N_r$, the total coherent echo-to-noise ratio accumulated across all $N_r$ receive antennas and $L$ snapshots is
+
+$$\text{SNR}_r = \frac{\|\alpha\,\mathbf{A}(\theta_T)\mathbf{X}\|_F^2}{\sigma_r^2} \approx \frac{L\,|\alpha|^2\,N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)}{\sigma_r^2},$$
+
+where $\|\cdot\|_F$ is the Frobenius norm. For a dedicated beam aimed directly at the drone ($\mathbf{R}_X = \frac{P_T}{N_t}\mathbf{a}_t(\theta_T)\mathbf{a}_t(\theta_T)^H$), $\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T) = N_t P_T$, recovering $\text{SNR}_r = L P_T |\alpha|^2 N_t N_r / \sigma_r^2$—matching the $+10\text{ dB}$ transmit gain, $+10\text{ dB}$ receive gain, and $+10\log_{10} L$ integration gain in `scripts/geometry_check.py`.
