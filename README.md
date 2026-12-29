@@ -9,8 +9,8 @@ Transmit beamforming for an integrated sensing and communication (ISAC) system: 
 
 ## Progress checklist
 
-- [ ] **1. Problem setup:** fix every parameter and assumption ([docs/01_problem_setup.md](docs/01_problem_setup.md)). *In progress.*
-- [ ] **2. System model:** transmit signal, user channels, received signals, radar echo model, CRB derivation.
+- [x] **1. Problem setup:** fix every parameter and assumption ([docs/01_problem_setup.md](docs/01_problem_setup.md)). *Complete (revisitable later).*
+- [ ] **2. System model:** transmit signal, user channels, received signals, radar echo model, CRB derivation ([docs/02_system_model.md](docs/02_system_model.md)). *In progress.*
 - [ ] **3. Problem formulation:** the optimization problem with its objective and constraints.
 
 The solution method comes after item 3.

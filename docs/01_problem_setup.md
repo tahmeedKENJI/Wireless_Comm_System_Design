@@ -1,6 +1,6 @@
 # 1. Problem setup
 
-Status: **in progress**. Sections 1 to 6 are agreed. Section 7 lists the decisions that are still open.
+Status: **complete** (revisitable later if needed). Sections 1 to 7 are fixed.
 
 ## 1. Scenario
 
@@ -103,16 +103,18 @@ User receivers and the BS radar receiver have separate noise powers, $\sigma_c^2
 - **Communication metric:** the SINR $\gamma_k$ of user $k$, with interference treated as noise.
 - **Sensing metric:** $\text{CRB}(\theta_T)$, the lower bound on the mean squared error of any unbiased estimator of $\theta_T$.
 
-## 7. Open decisions
+## 7. Adopted channel and simulation parameters
 
-| Item | Proposal | Reason |
-|---|---|---|
-| Rician K-factor | 10 dB | Strong LoS, typical at mmWave |
-| NLoS component | i.i.d. Rayleigh, $\mathcal{CN}(\mathbf{0}, \mathbf{I}_{N_t})$ | Simplest; geometric clusters later if needed |
-| Monte Carlo channel realizations | To be decided | Every result is an average over realizations |
-| Drone RCS $\sigma_{\text{rcs}}$ | 0.1 m² | Small drones at mmWave are often of order 0.01 to 0.1 m² |
-| Snapshots per frame $L$ | 4096 (about 41 µs) | Echo SNR must be high enough for the CRB to be meaningful; see the link budget below |
-| Main plots | min SINR vs sensing threshold; min SINR vs $P_T$; baselines (comm-only, sensing-only) | Fix the evaluation plan early |
+Adopted from the anchor literature (F. Liu et al., 2022; X. Liu et al., 2020) and the link budget below. All quantities stay symbolic in the analytical derivations and can be revisited later.
+
+| Quantity | Symbol | Value | Rationale |
+|---|---|---|---|
+| Rician K-factor | $K$ | 10 dB ($K = 10$ linear) | Strong LoS, typical at mmWave |
+| NLoS component | $\mathbf{h}_{k,\text{NLoS}}$ | i.i.d. $\mathcal{CN}(\mathbf{0}, \mathbf{I}_{N_t})$ | Standard baseline in multiuser ISAC beamforming; geometric clusters later if needed |
+| Monte Carlo realizations | $N_{\text{MC}}$ | 100 | Standard for SDP-based ISAC sweeps (scalable to 500–1000 for final plots) |
+| Drone RCS | $\sigma_{\text{rcs}}$ | 0.1 m² | Typical small drone at mmWave (0.01 to 0.1 m²) |
+| Snapshots per frame | $L$ | 4096 ($\approx 41\ \mu\text{s}$) | Lifts radar SNR to $+9.6$ dB and justifies the large-$L$ covariance approximation |
+| Main plots | | min SINR vs. $\Gamma_s$; min SINR vs. $P_T$; comm-only and sensing-only baselines | Matches the SINR–CRB trade-off evaluation in F. Liu et al. (2022) |
 
 ### Link budget
 
