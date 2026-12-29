@@ -1,6 +1,6 @@
 # 2. System model
 
-Status: **in progress** (Subitems 2.1 and 2.2 drafted; 2.3 to 2.6 pending).
+Status: **in progress** (Subitems 2.1 to 2.3 drafted; 2.4 to 2.6 pending).
 
 Primary anchor: F. Liu et al., *IEEE TSP*, 2022 (point-target model and CRB derivation).  
 Companion anchor for dedicated sensing streams: X. Liu et al., *IEEE TSP*, 2020; H. Hua et al., *IEEE TVT*, 2023.
@@ -120,3 +120,44 @@ independent of $K$. As $K \to \infty$, the model reduces to pure LoS ($\mathbf{h
 ### Block-fading and CSI assumption
 
 Stacking all user channels into $\mathbf{H} = [\mathbf{h}_1, \dots, \mathbf{h}_{K_u}] \in \mathbb{C}^{N_t \times K_u}$, we adopt a block-fading model: $\mathbf{H}$ stays constant over all $L$ snapshots of a frame and is drawn independently across Monte Carlo realizations. The BS is assumed to have perfect channel state information (CSI) of $\mathbf{H}$ at the start of each frame; imperfect CSI ($\mathbf{h}_k = \hat{\mathbf{h}}_k + \mathbf{e}_k$) is deferred to a later extension.
+
+## 2.3 Received communication signals and user SINR
+
+At snapshot $l \in \{1, \dots, L\}$, the baseband scalar signal received by single-antenna user $k \in \mathcal{K}$ is
+
+$$y_k[l] = \mathbf{h}_k^H \mathbf{x}[l] + n_k[l] = \underbrace{\mathbf{h}_k^H \mathbf{w}_k s_k[l]}_{\text{desired signal}} + \underbrace{\sum_{j \in \mathcal{K} \setminus \{k\}} \mathbf{h}_k^H \mathbf{w}_j s_j[l]}_{\text{multi-user interference}} + \underbrace{\mathbf{h}_k^H \mathbf{s}_r[l]}_{\text{sensing interference}} + \underbrace{n_k[l]}_{\text{AWGN}},$$
+
+where $n_k[l] \sim \mathcal{CN}(0, \sigma_c^2)$ is the additive white Gaussian noise (AWGN) at user $k$ with variance $\sigma_c^2$, independent of $\mathbf{s}_c[l]$ and $\mathbf{s}_r[l]$ and independent across users and snapshots.
+
+Stacking all $K_u$ users over the $L$-snapshot frame yields the compact communication reception model
+
+$$\mathbf{Y}_c = \mathbf{H}^H \mathbf{X} + \mathbf{N}_c \in \mathbb{C}^{K_u \times L},$$
+
+where $[\mathbf{Y}_c]_{k,l} = y_k[l]$ and $[\mathbf{N}_c]_{k,l} = n_k[l]$.
+
+### User SINR
+
+Following the Type-I receiver model (H. Hua et al., 2023; X. Liu et al., 2020), user $k$ does not cancel the dedicated sensing signal $\mathbf{s}_r[l]$ and treats both multi-user interference and sensing interference as noise. Using the statistical assumptions from Section 2.1:
+
+- Desired signal power: $\mathbb{E}\!\left[|\mathbf{h}_k^H \mathbf{w}_k s_k[l]|^2\right] = |\mathbf{h}_k^H \mathbf{w}_k|^2$.
+- Multi-user interference power: $\sum_{j \neq k} |\mathbf{h}_k^H \mathbf{w}_j|^2$.
+- Dedicated sensing interference power: $\mathbb{E}\!\left[|\mathbf{h}_k^H \mathbf{s}_r[l]|^2\right] = \mathbf{h}_k^H \mathbf{R}_s \mathbf{h}_k$.
+- Receiver noise power: $\sigma_c^2$.
+
+The SINR $\gamma_k$ of user $k$ at every snapshot is therefore
+
+$$\gamma_k(\mathbf{W}, \mathbf{R}_s) = \frac{|\mathbf{h}_k^H \mathbf{w}_k|^2}{\sum_{j \neq k} |\mathbf{h}_k^H \mathbf{w}_j|^2 + \mathbf{h}_k^H \mathbf{R}_s \mathbf{h}_k + \sigma_c^2}, \qquad k \in \mathcal{K}.$$
+
+Notice that $\gamma_k$ is independent of both the snapshot index $l$ and the frame length $L$.
+
+### Covariance (trace) form for optimization
+
+Define the rank-one channel matrix $\mathbf{H}_k \triangleq \mathbf{h}_k \mathbf{h}_k^H \succeq \mathbf{0}$. Recalling $\mathbf{W}_k = \mathbf{w}_k \mathbf{w}_k^H$ and $\mathbf{R}_X = \sum_{j=1}^{K_u} \mathbf{W}_j + \mathbf{R}_s$, we have $|\mathbf{h}_k^H \mathbf{w}_k|^2 = \operatorname{tr}(\mathbf{H}_k \mathbf{W}_k)$ and $\sum_{j \neq k} |\mathbf{h}_k^H \mathbf{w}_j|^2 + \mathbf{h}_k^H \mathbf{R}_s \mathbf{h}_k = \operatorname{tr}\!\big(\mathbf{H}_k (\mathbf{R}_X - \mathbf{W}_k)\big)$, which gives
+
+$$\gamma_k(\{\mathbf{W}_j\}, \mathbf{R}_X) = \frac{\operatorname{tr}(\mathbf{H}_k \mathbf{W}_k)}{\operatorname{tr}\!\big(\mathbf{H}_k (\mathbf{R}_X - \mathbf{W}_k)\big) + \sigma_c^2}.$$
+
+Consequently, for any positive SINR threshold $\Gamma > 0$, the requirement $\gamma_k \ge \Gamma$ rearranges into a linear (affine) inequality in $(\mathbf{W}_k, \mathbf{R}_X)$:
+
+$$\left(1 + \frac{1}{\Gamma}\right)\operatorname{tr}(\mathbf{H}_k \mathbf{W}_k) - \operatorname{tr}(\mathbf{H}_k \mathbf{R}_X) \ge \sigma_c^2, \qquad k \in \mathcal{K}.$$
+
+This form feeds directly into the semidefinite relaxation (SDR) formulation in item 3.
