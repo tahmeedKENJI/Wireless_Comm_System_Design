@@ -9,9 +9,9 @@ All physical parameters are defined in [docs/01_problem_setup.md](01_problem_set
 
 ## 2.1 Transmit signal and covariance structure
 
-The BS is equipped with $N_t$ transmit antennas and serves $K_u$ single-antenna ground users indexed by $k \in \mathcal{K} = \{1, \dots, K_u\}$ (in our setup, $N_t = 10$ and $K_u = 4$) while simultaneously probing a single far-field point target.
+The BS is equipped with $N_t$ transmit antennas and serves $K_u$ single-antenna ground users indexed by $k \in \mathcal{K} = \lbrace 1, \dots, K_u\rbrace$ (in our setup, $N_t = 10$ and $K_u = 4$) while simultaneously probing a single far-field point target.
 
-Transmission takes place over a coherent processing interval (CPI), or frame, of $L$ discrete-time snapshots indexed by $l \in \{1, \dots, L\}$. Over one frame, the user channels and target geometry are assumed constant, so the precoder and sensing covariance remain fixed.
+Transmission takes place over a coherent processing interval (CPI), or frame, of $L$ discrete-time snapshots indexed by $l \in \lbrace 1, \dots, L\rbrace$. Over one frame, the user channels and target geometry are assumed constant, so the precoder and sensing covariance remain fixed.
 
 ### Dual-functional transmit vector
 
@@ -61,7 +61,7 @@ $$
 \mathbf{R}_X = \mathbb{E}\left[\mathbf{x}[l]\mathbf{x}[l]^H\right] = \mathbf{W}\mathbb{E}\left[\mathbf{s}_c[l]\mathbf{s}_c[l]^H\right]\mathbf{W}^H + \mathbb{E}\left[\mathbf{s}_r[l]\mathbf{s}_r[l]^H\right] = \mathbf{W}\mathbf{W}^H + \mathbf{R}_s.
 $$
 
-Introducing the per-user rank-one covariance matrices $\mathbf{W}_k := \mathbf{w}_k \mathbf{w}_k^H \succeq \mathbf{0}$ ($\text{rank}(\mathbf{W}_k) \le 1$), this can be written linearly in $\{\mathbf{W}_k\}_{k=1}^{K_u}$ and $\mathbf{R}_s$:
+Introducing the per-user rank-one covariance matrices $\mathbf{W}_k := \mathbf{w}_k \mathbf{w}_k^H \succeq \mathbf{0}$ ($\text{rank}(\mathbf{W}_k) \le 1$), this can be written linearly in $\lbrace \mathbf{W}_k\rbrace_{k=1}^{K_u}$ and $\mathbf{R}_s$:
 
 $$
 \mathbf{R}_X = \sum_{k=1}^{K_u} \mathbf{W}_k + \mathbf{R}_s.
@@ -81,7 +81,7 @@ $$
 \hat{\mathbf{R}}_X = \frac{1}{L}\mathbf{X}\mathbf{X}^H \approx \mathbf{R}_X = \sum_{k=1}^{K_u} \mathbf{W}_k + \mathbf{R}_s.
 $$
 
-In our setup $L = 4096 \gg N_t = 10$, so this approximation is tight. It couples both communication SINR and radar CRB to the same optimization variables $(\{\mathbf{W}_k\}_{k=1}^{K_u}, \mathbf{R}_s)$.
+In our setup $L = 4096 \gg N_t = 10$, so this approximation is tight. It couples both communication SINR and radar CRB to the same optimization variables $(\lbrace \mathbf{W}_k\rbrace_{k=1}^{K_u}, \mathbf{R}_s)$.
 
 ### Total transmit power constraint
 
@@ -149,10 +149,10 @@ Stacking all user channels into $\mathbf{H} = [\mathbf{h}_1, \dots, \mathbf{h}_{
 
 ## 2.3 Received communication signals and user SINR
 
-At snapshot $l \in \{1, \dots, L\}$, the baseband scalar signal received by single-antenna user $k \in \mathcal{K}$ is
+At snapshot $l \in \lbrace 1, \dots, L\rbrace$, the baseband scalar signal received by single-antenna user $k \in \mathcal{K}$ is
 
 $$
-y_k[l] = \mathbf{h}_k^H \mathbf{x}[l] + n_k[l] = \underbrace{\mathbf{h}_k^H \mathbf{w}_k s_k[l]}_{\text{desired signal}} + \underbrace{\sum_{j \in \mathcal{K} \setminus \{k\}} \mathbf{h}_k^H \mathbf{w}_j s_j[l]}_{\text{multi-user interference}} + \underbrace{\mathbf{h}_k^H \mathbf{s}_r[l]}_{\text{sensing interference}} + \underbrace{n_k[l]}_{\text{AWGN}},
+y_k[l] = \mathbf{h}_k^H \mathbf{x}[l] + n_k[l] = \underbrace{\mathbf{h}_k^H \mathbf{w}_k s_k[l]}_{\text{desired signal}} + \underbrace{\sum_{j \in \mathcal{K} \setminus \lbrace k\rbrace} \mathbf{h}_k^H \mathbf{w}_j s_j[l]}_{\text{multi-user interference}} + \underbrace{\mathbf{h}_k^H \mathbf{s}_r[l]}_{\text{sensing interference}} + \underbrace{n_k[l]}_{\text{AWGN}},
 $$
 
 where $n_k[l] \sim \mathcal{CN}(0, \sigma_c^2)$ is the additive white Gaussian noise (AWGN) at user $k$ with variance $\sigma_c^2$, independent of $\mathbf{s}_c[l]$ and $\mathbf{s}_r[l]$ and independent across users and snapshots.
@@ -187,7 +187,7 @@ Notice that $\gamma_k$ is independent of both the snapshot index $l$ and the fra
 Define the rank-one channel matrix $\mathbf{H}_k := \mathbf{h}_k \mathbf{h}_k^H \succeq \mathbf{0}$. Recalling $\mathbf{W}_k = \mathbf{w}_k \mathbf{w}_k^H$ and $\mathbf{R}_X = \sum_{j=1}^{K_u} \mathbf{W}_j + \mathbf{R}_s$, we have $|\mathbf{h}_k^H \mathbf{w}_k|^2 = \text{tr}(\mathbf{H}_k \mathbf{W}_k)$ and $\sum_{j \neq k} |\mathbf{h}_k^H \mathbf{w}_j|^2 + \mathbf{h}_k^H \mathbf{R}_s \mathbf{h}_k = \text{tr}(\mathbf{H}_k (\mathbf{R}_X - \mathbf{W}_k))$, which gives
 
 $$
-\gamma_k(\{\mathbf{W}_j\}, \mathbf{R}_X) = \frac{\text{tr}(\mathbf{H}_k \mathbf{W}_k)}{\text{tr}(\mathbf{H}_k (\mathbf{R}_X - \mathbf{W}_k)) + \sigma_c^2}.
+\gamma_k(\lbrace \mathbf{W}_j\rbrace, \mathbf{R}_X) = \frac{\text{tr}(\mathbf{H}_k \mathbf{W}_k)}{\text{tr}(\mathbf{H}_k (\mathbf{R}_X - \mathbf{W}_k)) + \sigma_c^2}.
 $$
 
 Consequently, for any positive SINR threshold $\Gamma > 0$, the requirement $\gamma_k \ge \Gamma$ rearranges into a linear (affine) inequality in $(\mathbf{W}_k, \mathbf{R}_X)$:
@@ -212,7 +212,7 @@ $$
 \mathbf{A}(\theta_T) := \mathbf{a}_r(\theta_T)\mathbf{a}_t(\theta_T)^H \in \mathbb{C}^{N_r \times N_t},
 $$
 
-the received radar echo vector $\mathbf{y}_r[l] \in \mathbb{C}^{N_r}$ at snapshot $l \in \{1, \dots, L\}$ is
+the received radar echo vector $\mathbf{y}_r[l] \in \mathbb{C}^{N_r}$ at snapshot $l \in \lbrace 1, \dots, L\rbrace$ is
 
 $$
 \mathbf{y}_r[l] = \alpha\,\mathbf{A}(\theta_T)\mathbf{x}[l] + \mathbf{z}_r[l],
@@ -313,7 +313,7 @@ writing $\mathbf{A} = \mathbf{A}(\theta_T)$ and $\dot{\mathbf{A}} = \dot{\mathbf
 For $\tilde{\mathbf{y}}_r \sim \mathcal{CN}(\boldsymbol{\mu}(\boldsymbol{\xi}), \sigma_r^2 \mathbf{I}_{N_r L})$ with constant noise variance $\sigma_r^2$, the $(p, q)$ entry of the $3 \times 3$ Fisher Information Matrix (FIM) $\mathbf{J}(\boldsymbol{\xi})$ is given by the Slepian-Bangs formula:
 
 $$
-[\mathbf{J}(\boldsymbol{\xi})]_{p,q} = \frac{2}{\sigma_r^2}\,\text{Re}\left\{\left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_p}\right)^H \left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_q}\right)\right\}, \qquad p, q \in \{1, 2, 3\}.
+[\mathbf{J}(\boldsymbol{\xi})]_{p,q} = \frac{2}{\sigma_r^2}\,\text{Re}\left\lbrace \left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_p}\right)^H \left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_q}\right)\right\rbrace, \qquad p, q \in \lbrace 1, 2, 3\rbrace.
 $$
 
 Partitioning $\mathbf{J}(\boldsymbol{\xi})$ into $\theta_T$ and $\boldsymbol{\alpha} = [\alpha_R, \alpha_I]^T$ as
@@ -333,15 +333,15 @@ $$
 $$
 
 $$
-\mathbf{J}_{\theta\alpha} = \frac{2 L}{\sigma_r^2}\begin{bmatrix} \text{Re}\left\{\alpha^*\,\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\} & -\text{Im}\left\{\alpha^*\,\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\} \end{bmatrix}.
+\mathbf{J}_{\theta\alpha} = \frac{2 L}{\sigma_r^2}\begin{bmatrix} \text{Re}\left\lbrace \alpha^*\,\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\rbrace & -\text{Im}\left\lbrace \alpha^*\,\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\rbrace \end{bmatrix}.
 $$
 
 ### Closed-form $\text{CRB}(\theta_T)$ via Schur complement
 
-Eliminating the nuisance parameter $\boldsymbol{\alpha}$ via the Schur complement gives the Equivalent Fisher Information $J_{\text{eff}}(\theta_T) = J_{\theta\theta} - \mathbf{J}_{\theta\alpha}\mathbf{J}_{\alpha\alpha}^{-1}\mathbf{J}_{\theta\alpha}^T$. Since $\mathbf{J}_{\theta\alpha}\mathbf{J}_{\theta\alpha}^T = \left(\frac{2L}{\sigma_r^2}\right)^2 |\alpha|^2 \left|\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right|^2$, the unknown phase $\angle\alpha$ cancels identically, yielding
+Eliminating the nuisance parameter $\boldsymbol{\alpha}$ via the Schur complement gives the Equivalent Fisher Information $J_{\text{eff}}(\theta_T) = J_{\theta\theta} - \mathbf{J}_{\theta\alpha}\mathbf{J}_{\alpha\alpha}^{-1}\mathbf{J}_{\theta\alpha}^T$. Since $\mathbf{J}_{\theta\alpha}\mathbf{J}_{\theta\alpha}^T = \left(\frac{2L}{\sigma_r^2}\right)^2 |\alpha|^2 \left\lvert \text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\rvert^2$, the unknown phase $\angle\alpha$ cancels identically, yielding
 
 $$
-\text{CRB}(\theta_T) = \left[\mathbf{J}(\boldsymbol{\xi})^{-1}\right]_{1,1} = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\text{tr}(\dot{\mathbf{A}}\mathbf{R}_X\dot{\mathbf{A}}^H) - \frac{\left|\text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right|^2}{\text{tr}(\mathbf{A}\mathbf{R}_X\mathbf{A}^H)}\right)^{-1}.
+\text{CRB}(\theta_T) = \left[\mathbf{J}(\boldsymbol{\xi})^{-1}\right]_{1,1} = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\text{tr}(\dot{\mathbf{A}}\mathbf{R}_X\dot{\mathbf{A}}^H) - \frac{\left\lvert \text{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right\rvert^2}{\text{tr}(\mathbf{A}\mathbf{R}_X\mathbf{A}^H)}\right)^{-1}.
 $$
 
 ### Sanity checks and physical properties
@@ -351,7 +351,7 @@ $$
 - **Reference-point invariance:** Shifting the array phase center from $n = 0, \dots, N - 1$ to symmetric indices $n_c = n - \frac{N - 1}{2}$ multiplies $\mathbf{A}(\theta_T)$ by a scalar phase $e^{j\psi(\theta_T)}$, which is absorbed into $\angle\alpha$. Because the Schur complement retains the cross-term $\mathbf{J}_{\theta\alpha}$, both indexings yield the exact same $\text{CRB}(\theta_T)$. In centered coordinates ($\mathbf{a}_c^H \dot{\mathbf{a}}_c = 0$), the formula simplifies to (F. Liu et al., 2022, Eq. (19)):
 
 $$
-\text{CRB}(\theta_T) = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\lVert \dot{\mathbf{a}}_c\rVert_2^2\,(\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c) + N_r\,(\dot{\mathbf{a}}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c) - \frac{N_r\left|\mathbf{a}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c\right|^2}{\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c}\right)^{-1}.
+\text{CRB}(\theta_T) = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\lVert \dot{\mathbf{a}}_c\rVert_2^2\,(\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c) + N_r\,(\dot{\mathbf{a}}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c) - \frac{N_r\left\lvert \mathbf{a}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c\right\rvert^2}{\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c}\right)^{-1}.
 $$
 
 - **Beamforming and rank intuition:** Non-zero target illumination ($\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c > 0$) is required for a finite CRB. The first term ($\lVert \dot{\mathbf{a}}_c\rVert_2^2\,\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c$) captures receive-array angular resolution, while the remaining two terms are non-negative by Cauchy-Schwarz (zero for any rank-1 $\mathbf{R}_X$, strictly positive when $\mathbf{R}_X$ has rank $\ge 2$ spanning both $\mathbf{a}_c$ and $\dot{\mathbf{a}}_c$). Because $\text{CRB}(\theta_T)$ depends on $\mathbf{R}_X$ only through three linear trace terms, the constraint $\text{CRB}(\theta_T) \le \Gamma_s$ converts directly into a convex linear matrix inequality (LMI) in item 3.
