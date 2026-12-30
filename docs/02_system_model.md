@@ -1,6 +1,6 @@
 # 2. System model
 
-Status: **in progress** (Subitems 2.1 to 2.4 drafted; 2.5 and 2.6 pending).
+Status: **in progress** (Subitems 2.1 to 2.5 drafted; 2.6 pending).
 
 Primary anchor: F. Liu et al., *IEEE TSP*, 2022 (point-target model and CRB derivation).  
 Companion anchor for dedicated sensing streams: X. Liu et al., *IEEE TSP*, 2020; H. Hua et al., *IEEE TVT*, 2023.
@@ -215,3 +215,69 @@ Across the full $L$-snapshot frame, stacking $\mathbf{y}_{\text{comb}}^T = \alph
 $$\text{SNR}_{r,\text{frame}} = \frac{|\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H (\mathbf{X}\mathbf{X}^H) \mathbf{a}_t(\theta_T)}{\sigma_r^2} \approx \frac{L\,|\alpha|^2 N_r\,\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T)}{\sigma_r^2} = L \cdot \text{SNR}_{r,\text{snap}}.$$
 
 For a dedicated beam aimed directly at the drone ($\mathbf{R}_X = \frac{P_T}{N_t}\mathbf{a}_t(\theta_T)\mathbf{a}_t(\theta_T)^H$), $\mathbf{a}_t(\theta_T)^H \mathbf{R}_X \mathbf{a}_t(\theta_T) = N_t P_T$, giving $\text{SNR}_{r,\text{snap}} = P_T |\alpha|^2 N_t N_r / \sigma_r^2$ ($-26.5\text{ dB}$ for $\sigma_{\text{rcs}} = 0.1\text{ m}^2$) and $\text{SNR}_{r,\text{frame}} = L P_T |\alpha|^2 N_t N_r / \sigma_r^2$ ($+9.6\text{ dB}$ for $L = 4096$), matching `scripts/geometry_check.py`.
+
+## 2.5 Cramér-Rao bound (CRB) derivation for target angle $\theta_T$
+
+We derive the Cramér-Rao bound on unbiased estimation of the target angle $\theta_T$ from the frame-level radar echo $\mathbf{Y}_r = \alpha\,\mathbf{A}(\theta_T)\mathbf{X} + \mathbf{Z}_r$, following F. Liu et al. (2022).
+
+### Unknown parameter vector and vectorized observation
+
+Because the complex reflection coefficient $\alpha = \alpha_R + j\alpha_I$ (with $\alpha_R = \operatorname{Re}(\alpha)$ and $\alpha_I = \operatorname{Im}(\alpha)$) is an unknown deterministic nuisance parameter, the real unknown parameter vector is
+
+$$\boldsymbol{\xi} = \begin{bmatrix} \theta_T \\ \alpha_R \\ \alpha_I \end{bmatrix} \in \mathbb{R}^3.$$
+
+Vectorizing $\mathbf{Y}_r$ by stacking its $L$ columns yields
+
+$$\tilde{\mathbf{y}}_r \triangleq \operatorname{vec}(\mathbf{Y}_r) = \underbrace{\alpha\,\operatorname{vec}\!\big(\mathbf{A}(\theta_T)\mathbf{X}\big)}_{\boldsymbol{\mu}(\boldsymbol{\xi})} + \underbrace{\operatorname{vec}(\mathbf{Z}_r)}_{\tilde{\mathbf{z}}_r} \in \mathbb{C}^{N_r L},$$
+
+where $\tilde{\mathbf{z}}_r \sim \mathcal{CN}(\mathbf{0}, \sigma_r^2 \mathbf{I}_{N_r L})$.
+
+### Steering-vector and response-matrix derivatives
+
+Differentiating $[\mathbf{a}(\theta)]_n = e^{\,j 2\pi \frac{d}{\lambda} n \sin\theta}$ ($n = 0, \dots, N - 1$) with respect to $\theta$ (in radians) gives
+
+$$\dot{\mathbf{a}}(\theta) \triangleq \frac{\partial \mathbf{a}(\theta)}{\partial \theta} = j 2\pi \frac{d}{\lambda} \cos\theta\,\mathbf{D}_N\,\mathbf{a}(\theta),$$
+
+where $\mathbf{D}_N \triangleq \operatorname{diag}(0, 1, \dots, N - 1)$. Applying the product rule to $\mathbf{A}(\theta_T) = \mathbf{a}_r(\theta_T)\mathbf{a}_t(\theta_T)^H$ yields
+
+$$\dot{\mathbf{A}}(\theta_T) \triangleq \frac{\partial \mathbf{A}(\theta_T)}{\partial \theta_T} = \dot{\mathbf{a}}_r(\theta_T)\mathbf{a}_t(\theta_T)^H + \mathbf{a}_r(\theta_T)\dot{\mathbf{a}}_t(\theta_T)^H.$$
+
+The partial derivatives of the noise-free echo $\boldsymbol{\mu}(\boldsymbol{\xi})$ with respect to the three entries of $\boldsymbol{\xi}$ are
+
+$$\frac{\partial \boldsymbol{\mu}}{\partial \theta_T} = \alpha\,\operatorname{vec}\!\big(\dot{\mathbf{A}}\mathbf{X}\big), \qquad \frac{\partial \boldsymbol{\mu}}{\partial \alpha_R} = \operatorname{vec}\!\big(\mathbf{A}\mathbf{X}\big), \qquad \frac{\partial \boldsymbol{\mu}}{\partial \alpha_I} = j\,\operatorname{vec}\!\big(\mathbf{A}\mathbf{X}\big),$$
+
+writing $\mathbf{A} = \mathbf{A}(\theta_T)$ and $\dot{\mathbf{A}} = \dot{\mathbf{A}}(\theta_T)$ for brevity.
+
+### Fisher Information Matrix (Slepian-Bangs formula)
+
+For $\tilde{\mathbf{y}}_r \sim \mathcal{CN}(\boldsymbol{\mu}(\boldsymbol{\xi}), \sigma_r^2 \mathbf{I}_{N_r L})$ with constant noise variance $\sigma_r^2$, the $(p, q)$ entry of the $3 \times 3$ Fisher Information Matrix (FIM) $\mathbf{J}(\boldsymbol{\xi})$ is given by the Slepian-Bangs formula:
+
+$$[\mathbf{J}(\boldsymbol{\xi})]_{p,q} = \frac{2}{\sigma_r^2}\,\operatorname{Re}\!\left\{\left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_p}\right)^H \left(\frac{\partial \boldsymbol{\mu}}{\partial \xi_q}\right)\right\}, \qquad p, q \in \{1, 2, 3\}.$$
+
+Partitioning $\mathbf{J}(\boldsymbol{\xi})$ into $\theta_T$ and $\boldsymbol{\alpha} = [\alpha_R, \alpha_I]^T$ as
+
+$$\mathbf{J}(\boldsymbol{\xi}) = \begin{bmatrix} J_{\theta\theta} & \mathbf{J}_{\theta\alpha} \\ \mathbf{J}_{\theta\alpha}^T & \mathbf{J}_{\alpha\alpha} \end{bmatrix},$$
+
+and applying $\operatorname{vec}(\mathbf{M}_1)^H \operatorname{vec}(\mathbf{M}_2) = \operatorname{tr}(\mathbf{M}_2 \mathbf{M}_1^H)$ together with $\mathbf{X}\mathbf{X}^H \approx L\mathbf{R}_X$, the three blocks evaluate to:
+
+$$J_{\theta\theta} = \frac{2 L |\alpha|^2}{\sigma_r^2}\,\operatorname{tr}\!\big(\dot{\mathbf{A}}\mathbf{R}_X\dot{\mathbf{A}}^H\big),$$
+
+$$\mathbf{J}_{\alpha\alpha} = \frac{2 L}{\sigma_r^2}\,\operatorname{tr}\!\big(\mathbf{A}\mathbf{R}_X\mathbf{A}^H\big)\,\mathbf{I}_2,$$
+
+$$\mathbf{J}_{\theta\alpha} = \frac{2 L}{\sigma_r^2}\begin{bmatrix} \operatorname{Re}\!\left\{\alpha^*\,\operatorname{tr}\!\big(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H\big)\right\} & -\operatorname{Im}\!\left\{\alpha^*\,\operatorname{tr}\!\big(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H\big)\right\} \end{bmatrix}.$$
+
+### Closed-form $\text{CRB}(\theta_T)$ via Schur complement
+
+Eliminating the nuisance parameter $\boldsymbol{\alpha}$ via the Schur complement gives the Equivalent Fisher Information $J_{\text{eff}}(\theta_T) = J_{\theta\theta} - \mathbf{J}_{\theta\alpha}\mathbf{J}_{\alpha\alpha}^{-1}\mathbf{J}_{\theta\alpha}^T$. Since $\mathbf{J}_{\theta\alpha}\mathbf{J}_{\theta\alpha}^T = \left(\frac{2L}{\sigma_r^2}\right)^2 |\alpha|^2 \left|\operatorname{tr}(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H)\right|^2$, the unknown phase $\angle\alpha$ cancels identically, yielding
+
+$$\text{CRB}(\theta_T) = \left[\mathbf{J}(\boldsymbol{\xi})^{-1}\right]_{1,1} = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\operatorname{tr}\!\big(\dot{\mathbf{A}}\mathbf{R}_X\dot{\mathbf{A}}^H\big) - \frac{\left|\operatorname{tr}\!\big(\mathbf{A}\mathbf{R}_X\dot{\mathbf{A}}^H\big)\right|^2}{\operatorname{tr}\!\big(\mathbf{A}\mathbf{R}_X\mathbf{A}^H\big)}\right)^{-1}.$$
+
+### Sanity checks and physical properties
+
+- **Scaling:** $\text{CRB}(\theta_T) \propto \frac{\sigma_r^2}{L |\alpha|^2 P_T}$ and is completely independent of $\angle\alpha$.
+- **Angular dependence:** Because $\dot{\mathbf{a}}(\theta_T) \propto \cos\theta_T$, $\text{CRB}(\theta_T) \propto 1 / \cos^2\theta_T$. For our drone at $\theta_T = +21.0^\circ$, $\cos^2(21.0^\circ) \approx 0.872$, close to broadside peak sensitivity.
+- **Reference-point invariance:** Shifting the array phase center from $n = 0, \dots, N - 1$ to symmetric indices $n_c = n - \frac{N - 1}{2}$ multiplies $\mathbf{A}(\theta_T)$ by a scalar phase $e^{j\psi(\theta_T)}$, which is absorbed into $\angle\alpha$. Because the Schur complement retains the cross-term $\mathbf{J}_{\theta\alpha}$, both indexings yield the exact same $\text{CRB}(\theta_T)$. In centered coordinates ($\mathbf{a}_c^H \dot{\mathbf{a}}_c = 0$), the formula simplifies to (F. Liu et al., 2022, Eq. (19)):
+
+$$\text{CRB}(\theta_T) = \frac{\sigma_r^2}{2 L |\alpha|^2}\left(\|\dot{\mathbf{a}}_c\|_2^2\,(\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c) + N_r\,(\dot{\mathbf{a}}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c) - \frac{N_r\left|\mathbf{a}_c^H \mathbf{R}_X \dot{\mathbf{a}}_c\right|^2}{\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c}\right)^{-1}.$$
+
+- **Beamforming and rank intuition:** Non-zero target illumination ($\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c > 0$) is required for a finite CRB. The first term ($\|\dot{\mathbf{a}}_c\|_2^2\,\mathbf{a}_c^H \mathbf{R}_X \mathbf{a}_c$) captures receive-array angular resolution, while the remaining two terms are non-negative by Cauchy-Schwarz (zero for any rank-1 $\mathbf{R}_X$, strictly positive when $\mathbf{R}_X$ has rank $\ge 2$ spanning both $\mathbf{a}_c$ and $\dot{\mathbf{a}}_c$). Because $\text{CRB}(\theta_T)$ depends on $\mathbf{R}_X$ only through three linear trace terms, the constraint $\text{CRB}(\theta_T) \le \Gamma_s$ converts directly into a convex linear matrix inequality (LMI) in item 3.
