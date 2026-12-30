@@ -39,5 +39,5 @@ python scripts/draw_system_model.py   # regenerates docs/figures/system_model.sv
 
 ## Conventions
 
-- Math in the docs is written in LaTeX (GitHub renders `$...$` and `$$...$$`), and every symbol is defined where it first appears.
+- Math in the docs is written in GitHub-shielded LaTeX (`` $`...`$ `` inline and ```` ```math ```` blocks), and every symbol is defined where it first appears.
 - Only stable commits are pushed.
